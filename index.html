@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Coal Blending Ratio</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: #0f0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start; /* 👈 everything left */
+      padding: 10px 30px;
+    }
+
+    h1 {
+      color: yellow;
+      margin: 15px auto; /* 👈 center only the title */
+      font-size: 2vw;
+      text-align: center;
+    }
+
+    .upload-btn {
+      display: inline-block;
+      background: #020947;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 15px 0;
+      border: none;
+    }
+
+    /* Mills Table */
+    .mills-grid {
+      display: grid;
+      grid-template-columns: 100px 120px 70px 120px 70px 120px 70px 120px 120px 120px;
+      gap: 5px;
+      margin: 20px 0;
+      justify-content: flex-start; /* 👈 align left */
+      align-items: center;
+      font-size: 1vw;
+      max-width: 95%;
+      overflow-x: auto;
+    }
+
+    .mill {
+      background: #111;
+      border: 1px solid #555;
+      text-align: center;
+      padding: 6px;
+      color: white;
+    }
+    .mill.red { background: #a00; }
+    .mill.green { background: #0a0; }
+
+    .dropdown {
+      width: 100%;
+      padding: 5px;
+      background: #000;
+      color: #0f0;
+      border: 1px solid #555;
+      font-size: 0.9vw;
+    }
+
+    .percentage-input {
+      width: 90%;
+      padding: 4px;
+      background: #000;
+      border: 1px solid #0f0;
+      color: #0f0;
+      text-align: center;
+      font-size: 0.8vw;
+    }
+
+    .coal-input {
+      width: 90%;
+      padding: 5px;
+      background: #000;
+      border: 2px solid yellow;
+      color: #0f0;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.9vw;
+    }
+
+    /* Data table */
+    .data-table {
+      margin: 20px 0;
+      border-collapse: collapse;
+      color: #0f0;
+      font-size: 1vw;
+      align-self: flex-start; /* 👈 align left */
+    }
+    .data-table td {
+      border: 1px solid #666;
+      padding: 6px 10px;
+      text-align: center;
+    }
+    .data-table .label {
+      font-weight: bold;
+      text-align: left;
+      padding-right: 15px;
+    }
+    .data-box {
+      border: 2px solid yellow;
+      padding: 5px 10px;
+      min-width: 60px;
+      text-align: center;
+      font-weight: bold;
+      background: #000;
+    }
+
+    /* Loader */
+    #loader {
+      display: none;
+      margin: 15px 0;
+      color: yellow;
+      font-size: 1.2em;
+      text-align: left;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      h1 {
+        font-size: 3vw;
+      }
+      .mills-grid {
+        grid-template-columns: repeat(5, 1fr);
+        font-size: 1.5vw;
+      }
+      .data-table {
+        font-size: 1.5vw;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        align-items: center; /* 👈 center everything small screens */
+        padding: 10px;
+      }
+      h1 {
+        text-align: center;
+        font-size: 5vw;
+      }
+      .mills-grid {
+        grid-template-columns: repeat(2, 1fr);
+        font-size: 3vw;
+        justify-content: center;
+      }
+      .data-table {
+        font-size: 3vw;
+        align-self: center;
+      }
+      .upload-btn {
+        font-size: 3vw;
+      }
+    }
+  </style>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <div class="center">
+    <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" style="display:none" title="Upload Excel file" />
+    <label for="excelFile" class="upload-btn">Upload Excel</label>
+  </div>
+
+  <h1>COAL BLENDING RATIO</h1>
+
+  <!-- Loader -->
+  <div id="loader">Loading... please wait</div>
+
+  <!-- Mills Table -->
+    <!-- Mills Table -->
+  <div class="mills-grid">
+    <div></div>
+    <div class="mill">Option A</div><div class="mill">%</div>
+    <div class="mill">Option B</div><div class="mill">%</div>
+    <div class="mill">Option C</div><div class="mill">%</div>
+    <div class="mill">Coal Flow</div>
+    <div class="mill">Blended GCV</div>
+    <div class="mill">AFT</div>
+
+    <!-- Row: MILL-A -->
+    <div class="mill red">MILL-A</div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><input type="text" class="coal-input" placeholder="Coal Flow"></div>
+    <div class="mill">5934</div>
+    <div class="mill">--</div>
+
+    <!-- Row: MILL-B -->
+    <div class="mill red">MILL-B</div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><input type="text" class="coal-input" placeholder="Coal Flow"></div>
+    <div class="mill">4695</div>
+    <div class="mill">--</div>
+
+    <!-- Row: MILL-C -->
+    <div class="mill red">MILL-C</div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><input type="text" class="coal-input" placeholder="Coal Flow"></div>
+    <div class="mill">5123</div>
+    <div class="mill">--</div>
+
+    <!-- Row: MILL-D -->
+    <div class="mill red">MILL-D</div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><input type="text" class="coal-input" placeholder="Coal Flow"></div>
+    <div class="mill">5340</div>
+    <div class="mill">--</div>
+
+    <!-- Row: MILL-E -->
+    <div class="mill red">MILL-E</div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><input type="text" class="coal-input" placeholder="Coal Flow"></div>
+    <div class="mill">5567</div>
+    <div class="mill">--</div>
+
+    <!-- Row: MILL-F -->
+    <div class="mill red">MILL-F</div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><select class="dropdown"></select></div>
+    <div class="mill"><input type="text" class="percentage-input" placeholder="%"></div>
+    <div class="mill"><input type="text" class="coal-input" placeholder="Coal Flow"></div>
+    <div class="mill">5789</div>
+    <div class="mill">--</div>
+  </div>
+
+
+  <!-- Data Table -->
+  <table class="data-table">
+    <tr>
+      <td class="label">SULPHUR</td>
+      <td><div class="data-box" id="sulphur1"></div></td>
+      <td><div class="data-box" id="sulphur2"></div></td>
+      <td><div class="data-box" id="sulphur3"></div></td>
+      <td><div class="data-box" id="sulphur4"></div></td>
+    </tr>
+    <tr>
+      <td class="label">GCV</td>
+      <td><div class="data-box" id="gcv1"></div></td>
+      <td><div class="data-box" id="gcv2"></div></td>
+      <td><div class="data-box" id="gcv3"></div></td>
+      <td><div class="data-box" id="gcv4"></div></td>
+    </tr>
+    <tr>
+      <td class="label">Cost</td>
+      <td><div class="data-box" id="cost1"></div></td>
+      <td><div class="data-box" id="cost2"></div></td>
+      <td><div class="data-box" id="cost3"></div></td>
+      <td><div class="data-box" id="cost4"></div></td>
+    </tr>
+  </table>
+
+<script>
+  document.getElementById("excelFile").addEventListener("change", handleFile, false);
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    document.getElementById("loader").style.display = "block"; 
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      setTimeout(() => {   
+        try {
+          const data = new Uint8Array(event.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "-" });
+
+          // 🔹 Get unique coal values
+          const coalValues = [...new Set(jsonData.map(row => row["Coal"]).filter(v => v && v !== "-"))];
+
+          // 🔹 Update all dropdowns with coal values
+          const dropdowns = document.querySelectorAll(".dropdown");
+          dropdowns.forEach(drop => {
+            drop.innerHTML = ""; // clear existing options
+            coalValues.forEach(coal => {
+              const opt = document.createElement("option");
+              opt.value = coal;
+              opt.textContent = coal;
+              drop.appendChild(opt);
+            });
+          });
+
+          // 🔹 Example filling sulphur & gcv table
+          jsonData.slice(0, 4).forEach((row, i) => {
+            document.getElementById(`sulphur${i+1}`).innerText = row["Sulphur"] ?? "-";
+            document.getElementById(`gcv${i+1}`).innerText = row["GCV"] ?? "-";
+          });
+
+          [7000, 8000, 9000, 10000].forEach((val, i) => {
+            document.getElementById(`cost${i+1}`).innerText = val;
+          });
+
+        } catch (err) {
+          console.error(err);
+          alert("Error reading file.");
+        } finally {
+          document.getElementById("loader").style.display = "none"; 
+        }
+      }, 500);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+</script>
+
+</body>
+</html>
